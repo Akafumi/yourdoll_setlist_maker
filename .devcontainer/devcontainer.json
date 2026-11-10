@@ -1,0 +1,25 @@
+{
+  // devcontainerの名前(VSCode上での表示名)
+  "name": "yourdoll_setlist_maker",
+
+  // 使用するサービス
+  "service": "backend",
+
+  // docker-compose.ymlのパス
+  "dockerComposeFile": "docker-compose.yml",
+
+  // コンテナ内の作業ディレクトリ
+  "workspaceFolder": "/workspace",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csharp",
+        "Vue.volar",
+        "dbaeumer.vscode-eslint"
+      ]
+    }
+  },
+
+  "postCreateCommand": "dotnet --version && node -v"
+}

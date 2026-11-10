@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # PostgreSQLサービス
+  db:
+    image: postgres:15-alpine # PostgreSQLイメージ
+    container_name: yourdoll_setlist_db # コンテナ名
+    restart: always # コンテナが停止した場合に自動で再起動する設定
+    environment:
+      POSTGRES_USER: postgres # デフォルトのユーザ名
+      POSTGRES_PASSWORD: password # デフォルトのパスワード
+      POSTGRES_DB: yourdoll_setlist_db # デフォルトのDB名
+    ports:
+      - "1000:1000"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  # .NETサービス
+  backend:
+    build:
+      context: . # Dockerfileのあるディレクトリ
+      dockerfile: Dockerfile # Dockerfileの指定
+    container_name: yourdoll_setlist_backend # コンテナ名
+    volumes:
+      - ..:/workspace:cached # ホスト(..)をコンテナ(/workspace)にマウント
+    command: sleep infinity # バックエンドコンテナが常時起動するように待機させる
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db # (起動順: db->backend->frontend)
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=db;Database=yourdoll_setlist_db;Username=postgres;Password=password
+
+  # Vue.js，Viteサービス
+  frontend:
+    build:
+      context: . # Dockerfileのあるディレクトリ
+      dockerfile: Dockerfile # Dockerfileの指定
+    container_name: yourdoll_setlist_frontend # コンテナ名
+    command: sleep infinity # フロントエンドコンテナが常時起動するように待機させる
+    volumes:
+      - ..:/workspace:cached # ホスト(..)をコンテナ(/workspace)にマウント
+    ports:
+      - "5000:5000"
+    depends_on:
+      - backend # frontendコンテナはbackendコンテナ起動の後起動するようにする
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+
+volumes:
+  db-data: 
