@@ -1,16 +1,27 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0
 
-# パッケージインストール(git，curl，libicu-devなど)
-# libicu-devは.NETの国際化対応のために必要なライブラリ
-# export DEBIAN_FRONTEND=noninteractive は対話形式を避けるための設定
-# --no-install-recommends は必須じゃないものはインストールしない設定
-RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
-    && apt-get -y install --no-install-recommends git curl libicu-dev
+ARG DEBIAN_FRONTEND=noninteractive
 
-# Node.js (Vue.js用，npm用)インストール
-# npm(Node Package Manager)はNode.jsのパッケージを管理するシステム
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get install -y nodejs
+# 基本ツール・Node.js 22・PostgreSQLクライアントのインストール
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    git \
+    gnupg \
+    postgresql-client \
+    sudo \
+    && mkdir -p /etc/apt/keyrings \
+    && curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg \
+    && echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" > /etc/apt/sources.list.d/nodesource.list \
+    && apt-get update && apt-get install -y --no-install-recommends nodejs \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# 作業ディレクトリ設定
-WORKDIR /workspace
+# Ubuntu 24.04 標準の ubuntu ユーザ (UID 1000) に sudo 権限を付与
+RUN echo "ubuntu ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/ubuntu \
+    && chmod 0440 /etc/sudoers.d/ubuntu
+
+USER ubuntu
+
+# dotnet-ef CLI の導入
+RUN dotnet tool install --global dotnet-ef --version 10.0.0 || true
+ENV PATH="${PATH}:/home/ubuntu/.dotnet/tools"

@@ -1,25 +1,24 @@
 {
-  // devcontainerの名前(VSCode上での表示名)
-  "name": "yourdoll_setlist_maker",
-
-  // 使用するサービス
-  "service": "backend",
-
-  // docker-compose.ymlのパス
+  "name": "y_doll Setlist Maker (.NET 10 + Vue 3 + PostgreSQL)",
   "dockerComposeFile": "docker-compose.yml",
-
-  // コンテナ内の作業ディレクトリ
-  "workspaceFolder": "/workspace",
-
+  "service": "app",
+  "workspaceFolder": "/workspaces/y_doll",
+  "remoteUser": "ubuntu",
+  "forwardPorts": [1520, 2520, 3520],
+  "portsAttributes": {
+    "1520": { "label": "PostgreSQL" },
+    "2520": { "label": "Backend (.NET 10 API)" },
+    "3520": { "label": "Frontend (Vue 3 Vite)" }
+  },
   "customizations": {
     "vscode": {
       "extensions": [
-        "ms-dotnettools.csharp",
+        "ms-dotnettools.csdevkit",
         "Vue.volar",
-        "dbaeumer.vscode-eslint"
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
       ]
     }
   },
-
-  "postCreateCommand": "dotnet --version && node -v"
+  "postCreateCommand": "bash -lc 'if [ -f backend/SetlistMaker.sln ]; then dotnet restore backend/SetlistMaker.sln; fi && if [ -f frontend/package.json ]; then cd frontend && npm install; fi'"
 }

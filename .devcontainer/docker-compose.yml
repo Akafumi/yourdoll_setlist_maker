@@ -1,51 +1,40 @@
-version: '3.8'
-
 services:
-  # PostgreSQLサービス
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ..:/workspaces/y_doll:cached
+    command: sleep infinity
+    ports:
+      - "2520:2520"
+      - "3520:3520"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://0.0.0.0:2520
+      ConnectionStrings__DefaultConnection: Host=db;Port=1520;Database=${POSTGRES_DB:-ydoll_setlist};Username=${POSTGRES_USER:-ydoll};Password=${POSTGRES_PASSWORD:-ydoll_dev_password}
+      VITE_API_PROXY_TARGET: http://localhost:2520
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
-    image: postgres:15-alpine # PostgreSQLイメージ
-    container_name: yourdoll_setlist_db # コンテナ名
-    restart: always # コンテナが停止した場合に自動で再起動する設定
+    image: postgres:17-alpine
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres # デフォルトのユーザ名
-      POSTGRES_PASSWORD: password # デフォルトのパスワード
-      POSTGRES_DB: yourdoll_setlist_db # デフォルトのDB名
+      POSTGRES_DB: ${POSTGRES_DB:-ydoll_setlist}
+      POSTGRES_USER: ${POSTGRES_USER:-ydoll}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ydoll_dev_password}
+      PGPORT: "1520"
     ports:
-      - "1000:1000"
+      - "1520:1520"
     volumes:
-      - db-data:/var/lib/postgresql/data
-
-  # .NETサービス
-  backend:
-    build:
-      context: . # Dockerfileのあるディレクトリ
-      dockerfile: Dockerfile # Dockerfileの指定
-    container_name: yourdoll_setlist_backend # コンテナ名
-    volumes:
-      - ..:/workspace:cached # ホスト(..)をコンテナ(/workspace)にマウント
-    command: sleep infinity # バックエンドコンテナが常時起動するように待機させる
-    ports:
-      - "3000:3000"
-    depends_on:
-      - db # (起動順: db->backend->frontend)
-    environment:
-      - ConnectionStrings__DefaultConnection=Host=db;Database=yourdoll_setlist_db;Username=postgres;Password=password
-
-  # Vue.js，Viteサービス
-  frontend:
-    build:
-      context: . # Dockerfileのあるディレクトリ
-      dockerfile: Dockerfile # Dockerfileの指定
-    container_name: yourdoll_setlist_frontend # コンテナ名
-    command: sleep infinity # フロントエンドコンテナが常時起動するように待機させる
-    volumes:
-      - ..:/workspace:cached # ホスト(..)をコンテナ(/workspace)にマウント
-    ports:
-      - "5000:5000"
-    depends_on:
-      - backend # frontendコンテナはbackendコンテナ起動の後起動するようにする
-    environment:
-      - CHOKIDAR_USEPOLLING=true
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ydoll} -d ${POSTGRES_DB:-ydoll_setlist} -p 1520"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
-  db-data: 
+  postgres_data:
