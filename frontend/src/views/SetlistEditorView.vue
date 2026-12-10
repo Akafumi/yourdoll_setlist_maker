@@ -284,7 +284,7 @@ watch(() => route.params.id, loadInitialData)
               v-model="basicForm.eventName"
               type="text"
               class="input"
-              placeholder="例: 『 Live A.b.M Vol.4-Spellbound Halloween Party SP』"
+              placeholder=""
             />
           </div>
 
@@ -295,7 +295,7 @@ watch(() => route.params.id, loadInitialData)
               v-model="basicForm.venue"
               type="text"
               class="input"
-              placeholder="例: 秋葉原シンフォニア"
+              placeholder=""
             />
           </div>
 
@@ -396,7 +396,7 @@ watch(() => route.params.id, loadInitialData)
                   v-model="oneTimeForm.timeText"
                   type="text"
                   class="input"
-                  placeholder="例: 03:45"
+                  placeholder="mm:ss"
                 />
               </div>
 

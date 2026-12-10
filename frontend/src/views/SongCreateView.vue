@@ -103,7 +103,7 @@ async function submit(continueAdding: boolean) {
             id="song-audio"
             v-model="form.audioRequest"
             class="textarea"
-            placeholder="例: 返し大きめでお願いいたします。"
+            placeholder="例: 返し大きめでお願いいたします！"
           />
         </div>
 

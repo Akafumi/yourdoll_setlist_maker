@@ -39,9 +39,11 @@ export function sumItemTimes(items: ReadonlyArray<{ timeText: string }>): string
 }
 
 export function formatJapaneseDate(isoDate: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim())
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(isoDate.trim())
   if (!match) return isoDate
-  return `${Number(match[1])}年${Number(match[2])}月${Number(match[3])}日`
+  const month = match[2].padStart(2, '0')
+  const day = match[3].padStart(2, '0')
+  return `${match[1]}年${month}月${day}日`
 }
 
 export function formatOutputTimestamp(date: Date): string {

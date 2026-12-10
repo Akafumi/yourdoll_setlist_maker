@@ -31,7 +31,8 @@ describe('setlist utilities', () => {
 
   it('formats ISO date to Japanese display format', () => {
     expect(formatJapaneseDate('2026-10-17')).toBe('2026年10月17日')
-    expect(formatJapaneseDate('2026-01-05')).toBe('2026年1月5日')
+    expect(formatJapaneseDate('2026-12-09')).toBe('2026年12月09日')
+    expect(formatJapaneseDate('2026-01-05')).toBe('2026年01月05日')
   })
 
   it('formats output timestamp', () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { toPng } from 'html-to-image'
 import { api } from '@/api/client'
@@ -50,10 +50,28 @@ async function handleDownloadPng() {
   errorMessage.value = ''
 
   try {
-    const dataUrl = await toPng(sheetRef.value, {
+    await nextTick()
+    if (document.fonts?.ready) {
+      await document.fonts.ready
+    }
+
+    const sheetEl = sheetRef.value
+    const rect = sheetEl.getBoundingClientRect()
+    const width = Math.ceil(Math.max(sheetEl.scrollWidth, sheetEl.offsetWidth, rect.width))
+    const height = Math.ceil(Math.max(sheetEl.scrollHeight, sheetEl.offsetHeight, rect.height))
+
+    const dataUrl = await toPng(sheetEl, {
       cacheBust: true,
       pixelRatio: 2,
-      backgroundColor: '#ffffff'
+      backgroundColor: '#ffffff',
+      width,
+      height,
+      canvasWidth: width,
+      canvasHeight: height,
+      style: {
+        margin: '0',
+        boxShadow: 'none'
+      }
     })
 
     const safeEvent = setlist.value.eventName.replace(/[\\/:*?"<>|]/g, '_').slice(0, 40) || 'setlist'
@@ -93,7 +111,8 @@ watch(() => route.params.id, loadSetlist)
     <div v-if="loading" class="card empty-state no-print">読み込み中...</div>
 
     <div v-else-if="setlist" class="sheet-scroll-wrap">
-      <article ref="sheetRef" class="sheet-paper" :class="densityClass">
+      <div class="sheet-frame">
+        <article ref="sheetRef" class="sheet-paper" :class="densityClass">
         <h1 class="sheet-heading">SET LIST</h1>
 
         <!-- 基本情報テーブル -->
@@ -180,6 +199,7 @@ watch(() => route.params.id, loadSetlist)
           出力日: {{ outputTimestamp }}
         </footer>
       </article>
+      </div>
     </div>
   </div>
 </template>
@@ -203,12 +223,17 @@ watch(() => route.params.id, loadSetlist)
 
 .sheet-scroll-wrap {
   overflow-x: auto;
-  padding-bottom: 16px;
+  padding: 4px 0 16px;
+}
+
+.sheet-frame {
+  width: fit-content;
+  margin: 0 auto;
 }
 
 .sheet-paper {
   width: 794px;
-  margin: 0 auto;
+  margin: 0;
   padding: 28px 30px;
   background: #ffffff;
   color: #000000;
@@ -382,6 +407,8 @@ watch(() => route.params.id, loadSetlist)
   font-size: 12.5px;
   line-height: 1.45;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .sheet-footer {
@@ -389,6 +416,8 @@ watch(() => route.params.id, loadSetlist)
   text-align: right;
   font-size: 11px;
   color: #333333;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* 曲数が多いときのA4縦1枚向け自動調整 */
@@ -485,6 +514,11 @@ watch(() => route.params.id, loadSetlist)
   .sheet-scroll-wrap {
     overflow: visible !important;
     padding: 0 !important;
+  }
+
+  .sheet-frame {
+    width: 100% !important;
+    margin: 0 !important;
   }
 
   .sheet-paper {
